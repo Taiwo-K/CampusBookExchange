@@ -209,10 +209,9 @@ def save_photos(listing_id, uploads):
             (listing_id, f"/static/uploads/{name}", order),
         )
 
-@bp.get("/my_listings")
+@bp.get("/listings/seller/<int:seller_id>")
 @require_verified
-def seller_listings():
-    user_id = current_user_id()
+def seller_listings(seller_id):
 
     listings = db.query_all(
         """
@@ -228,9 +227,10 @@ def seller_listings():
         WHERE l.seller_id = %s
         ORDER BY l.id DESC
         """,
-        (user_id,),
+        (seller_id,),
     )
-    return render_template("seller_listings.html", listings=listings, is_owner=True)
+    return render_template("seller_listings.html", listings=listings, is_owner=(seller_id == current_user_id()),
+    )
 
 @bp.get("/listings/<int:listing_id>")
 def listing_detail(listing_id):
