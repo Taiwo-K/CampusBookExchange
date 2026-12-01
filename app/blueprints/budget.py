@@ -2,8 +2,10 @@
 Budget planner — FR-14 to FR-17.
 
 Shows what the signed-in student's required course materials cost at
-retail.
+retail, and what they would cost from active CampusBookExchange listings.
 """
+
+from collections import defaultdict
 
 from flask import Blueprint, render_template, request
 
@@ -34,6 +36,17 @@ MATERIALS_SQL = """
      ORDER BY c.course_number, m.title
 """
 
+# Sale listings at their asking price, giveaways at $0. Trades have no
+# cash price, so they never count as a cheaper option.
+LISTINGS_SQL = """
+    SELECT material_id,
+           CASE WHEN listing_type = 'giveaway' THEN 0 ELSE price END AS price
+      FROM listings
+     WHERE status = 'active'
+       AND listing_type IN ('sale', 'giveaway')
+       AND material_id = ANY(%s)
+"""
+
 
 @bp.get("/budget")
 @require_verified
@@ -44,10 +57,17 @@ def budget():
     courses = db.query_all(COURSES_SQL, (user_id, term, term))
     materials = db.query_all(MATERIALS_SQL, (user_id, term, term)) if courses else []
 
-    result = calculate_budget(materials)
+    listing_prices = defaultdict(list)
+    if materials:
+        ids = sorted({m["material_id"] for m in materials})
+        for row in db.query_all(LISTINGS_SQL, (ids,)):
+            if row["price"] is not None:
+                listing_prices[row["material_id"]].append(row["price"])
+
+    result = calculate_budget(materials, listing_prices)
 
     # A course with no materials on file is "unknown": shown, but left out
-    # of the total instead of being counted as $0.
+    # of the totals instead of being counted as $0.
     with_materials = {m["course_number"] for m in materials}
     unknown_courses = [c for c in courses if c["course_number"] not in with_materials]
 
