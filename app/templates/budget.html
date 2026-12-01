@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Budget planner — CampusBookExchange{% endblock %}
+
+{% block head %}
+<style>
+  .totals { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 20px; }
+  .total-card {
+    flex: 1 1 140px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .total-label { font-size: 13px; color: var(--text-secondary); margin: 0 0 4px; }
+  .total-value { font-size: 20px; font-weight: 500; margin: 0; }
+  .total-value.good { color: var(--green-text); }
+  .line { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .line-title { font-size: 15px; font-weight: 500; margin: 0 0 2px; }
+  .line-meta { font-size: 13px; color: var(--text-secondary); margin: 0; }
+  .tag {
+    display: inline-block; font-size: 12px; font-weight: 500;
+    padding: 2px 8px; border-radius: 4px;
+    background: var(--surface); color: var(--green-text);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <h1>Budget planner</h1>
+  <p class="subtitle">
+    Estimated retail cost of your required materials{% if term %} for {{ term }}{% endif %}.
+  </p>
+
+  {% if not courses %}
+    <p class="empty-title">No courses added yet</p>
+    <p class="empty-hint">Add your courses to see an estimate.</p>
+  {% else %}
+    <div class="totals">
+      <div class="total-card">
+        <p class="total-label">Estimated retail</p>
+        <p class="total-value">${{ retail_total }}</p>
+      </div>
+    </div>
+
+    {% for l in lines %}
+      <div class="line">
+        <p class="line-title">{{ l.title }}</p>
+        <p class="line-meta">
+          {{ l.courses|join(', ') }} · Retail ${{ l.retail_price }}
+        </p>
+      </div>
+    {% endfor %}
+
+    {% if unpriced %}
+      <p class="line-meta">
+        Retail price unknown, not included in totals:
+        {% for u in unpriced %}{{ u.title }}{{ ', ' if not loop.last }}{% endfor %}.
+      </p>
+    {% endif %}
+    {% if unknown_courses %}
+      <p class="line-meta">
+        No materials on file, not included in totals:
+        {% for c in unknown_courses %}{{ c.course_number }}{{ ', ' if not loop.last }}{% endfor %}.
+      </p>
+    {% endif %}
+  {% endif %}
+{% endblock %}
