@@ -273,7 +273,7 @@ find it. That is the minimum demonstrable product.
 - [ ] FR-7 manage listings, **including the ownership test**
 - [ ] FR-9 filter and sort
 - [ ] FR-11 messaging
-- [ ] FR-14 to FR-17 the budget planner
+- [ ] FR-14 to FR-17 the budget planner (cost estimates, FR-15 to FR-17, live at /budget)
 
 ### Sprint 4 — second increment
 

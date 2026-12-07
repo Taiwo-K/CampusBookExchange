@@ -52,6 +52,7 @@ def create_app() -> Flask:
     from app.blueprints.verify import bp as verify_bp
     from app.blueprints.listings import bp as listings_bp
     from app.blueprints.messages import bp as message_bp
+    from app.blueprints.budget import bp as budget_bp
 
 
     app.register_blueprint(auth_bp)
@@ -59,6 +60,7 @@ def create_app() -> Flask:
     app.register_blueprint(verify_bp)
     app.register_blueprint(listings_bp)
     app.register_blueprint(message_bp)
+    app.register_blueprint(budget_bp)
 
     # Makes the signed-in user (or None) available to every template as
     # `current_user`, so base.html can show the logout control without
@@ -74,6 +76,5 @@ def create_app() -> Flask:
     auth.register_verification_guard(app)
 
     # from app.blueprints.watchlist import bp as watchlist_bp # FR-12, FR-13
-    # from app.blueprints.budget    import bp as budget_bp    # FR-14..FR-17
 
     return app
