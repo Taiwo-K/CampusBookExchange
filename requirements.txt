@@ -16,3 +16,4 @@ resend==2.4.0           # verification and alert email (FR-2, FR-13)
 
 # Testing
 pytest==8.3.3
+gunicorn==23.0.0
