@@ -267,3 +267,131 @@ def listing_detail(listing_id):
     is_owner = (current_user_id() == listing["seller_id"])
     return render_template("listing_detail.html", listing=listing, photos=photos, is_owner=is_owner)
 
+@bp.post("/listings/<int:listing_id>/delete")
+@require_verified
+def delete_listing(listing_id):
+    listing = db.query_one("SELECT * FROM listings WHERE id = %s", (listing_id,))
+    if not listing:
+        abort(404)
+    if listing["seller_id"] != current_user_id():
+        abort(403)
+
+    db.execute("UPDATE listings SET status = 'removed' WHERE id = %s", (listing_id,))
+    flash("Your listing was deleted", "ok")
+    return redirect(url_for("listings.seller_listings", seller_id=current_user_id())) 
+
+@bp.get("/listings/<int:listing_id>/edit")
+@require_verified
+def edit_listing_form(listing_id):
+    listing = db.query_one(
+        """
+        SELECT l.*, m.author, m.edition, m.retail_price
+        FROM listings l
+        LEFT JOIN materials m ON l.material_id = m.id
+        WHERE I.id = %s
+        """,
+        (listing_id,),
+    )
+
+    if not listing:
+        abort(404)
+    if listing["seller_id"] != current_user_id():
+        abort(403)
+
+    courses = db.query_all(
+        "SELECT id, course_number, title FROM courses ORDER BY course_number"
+    )
+    return render_template(
+        "edit_listing.html", listing=listing, courses=courses, form=listing
+    )
+
+@bp.post("/listings/<int:listing_id>/edit")
+@require_verified
+def edit_listing_submit(listing_id):
+    listing = db.query_one ("SELECT * FROM listings WHERE id = %s", (listing_id,))
+    if not listing:
+        abort(404)
+    if listing["seller_id"] != current_user_id():
+        abort(403)
+
+    title = request.form.get("title", "").strip()
+    author = request.form.get("author", "").strip()
+    edition = request.form.get("edition", "").strip()
+    isbn = request.form.get("isbn", "").strip()
+    retail_price = request.form.get("retail_price", "").strip()
+    asking_price = request.form.get("price", "").strip()
+    condition = request.form.get("condition", "")
+    listing_type = request.form.get("listing_type", "")
+    description = request.form.get("description", "").strip()
+    course_id = request.form.get("course_id", type=int)
+
+    errors = []
+    if not title:
+        errors.append("please enter title")
+    if not author:
+        errors.append("please enter author name")
+    if not edition:
+        errors.append("please enter the edition number")
+    if not isbn:
+        errors.append("please enter an ibn number")
+    if not description:
+        errors.append("please enter a book description")
+    elif len(description) > 1000:
+        errors.append("Description can't be over 1000 characters")
+    if condition not in CONDITIONS:
+        errors.append("Please select the Books condition")
+    if listing_type not in LISTING_TYPES:
+        errors.append("Please select if youd like to sell give away or trade this book")
+
+    retail = None
+    if retail_price:
+        try:
+            retail = round(float(retail_price), 2)
+        except ValueError:
+            errors.append("Please enter a number")
+
+    if errors:
+        for e in errors:
+            flash(e, "error")
+        courses = db.query_all(
+            "SELECT id, course_number, title FROM courses ORDER BY course_number"
+        )
+        return render_template("edit_listing.html", listing=listing, courses=courses, form=request.form),400
+
+    material = db.execute(
+        """
+        INSERT INTO materials (title, author, edition, isbn, retail_price)
+        VALUES (%s, %s, %s, %s, %s)
+        ON CONFLICT (isbn) DO UPDATE SET
+            title = EXCLUDED.title,
+            author = EXCLUDED.author,
+            edition = EXCLUDED.edition,
+            retail_price = EXCLUDED.retail_price
+        RETURNING id
+        """,
+        (title, author, edition, isbn, retail),
+    )
+
+    material_id = material["id"]
+
+    db.execute(
+        """
+        UPDATE listings
+        SET material_id = %s,
+            course_id = %s,
+            isbn = %s,
+            price = %s,
+            condition = %s,
+            description = %s,
+            listing_type = %s,
+        WHERE id = %s
+        """,
+        (
+            material_id, course_id or None, title, isbn, price, 
+            condition, description, listing_type, listing_id
+        ),
+    )
+
+    flash("listing updated!", "ok")
+    return redirect(url_for("listings.listing_detail", listing_id=listing_id))
+
