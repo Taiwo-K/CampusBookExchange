@@ -343,6 +343,17 @@ def edit_listing_submit(listing_id):
     if listing_type not in LISTING_TYPES:
         errors.append("Please select if youd like to sell give away or trade this book")
 
+    price = None
+    if listing_type == "sale":
+        try:
+            price = round(float(asking_price), 2)
+        except ValueError:
+            price = None
+        if price is None or price <= 0:
+            errors.append("please enter the price you want for the textbook")
+    elif asking_price:
+        errors.append("free and trade listings can't have a price")
+    
     retail = None
     if retail_price:
         try:
@@ -384,11 +395,11 @@ def edit_listing_submit(listing_id):
             price = %s,
             condition = %s,
             description = %s,
-            listing_type = %s,
+            listing_type = %s
         WHERE id = %s
         """,
         (
-            material_id, course_id or None, title, isbn, asking_price, 
+            material_id, course_id or None, title, isbn, price, 
             condition, description, listing_type, listing_id
         ),
     )
