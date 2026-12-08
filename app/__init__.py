@@ -80,5 +80,7 @@ def create_app() -> Flask:
     auth.register_verification_guard(app)
 
     # from app.blueprints.watchlist import bp as watchlist_bp # FR-12, FR-13
+    from app.blueprints.watchlist import watchlist_bp
+    app.register_blueprint(watchlist_bp)
 
     return app
