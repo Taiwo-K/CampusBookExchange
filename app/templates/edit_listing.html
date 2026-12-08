@@ -41,7 +41,7 @@
             <select id="course_id" name="course_id">
                 <option value="">Not course-specific</option>
                 {% for c in courses %}
-                    <option value="{{ c.id }}" {{ 'selected' if form and form.course_id == c.id|string else '' }}>
+                    <option value="{{ c.id }}" {{ 'selected' if form and form.course_id|string == c.id|string else '' }}>
                         {{ c.course_number }} - {{ c.title }}
                     </option>
                 {% endfor %}
