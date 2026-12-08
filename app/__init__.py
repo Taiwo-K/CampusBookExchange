@@ -32,6 +32,10 @@ def create_app() -> Flask:
             flash("those photos are too large - keep each one under 5 MB", "error")
             return redirect(url_for("listings.create_listing_form"))
         return "That upload is too large.", 413
+    
+    @app.get("/")
+    def home():
+        return redirect(url_for("search.search"))
 
     # ---- Health check -----------------------------------------------
     @app.get("/api/health")
