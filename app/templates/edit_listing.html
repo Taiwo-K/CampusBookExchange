@@ -107,7 +107,7 @@
 {% endblock %}
 
 {% block scripts %}
-<scripts>
+<script>
     const listing_type = document.getElementById('listing_type')
     const priceBlock   = document.getElementById('priceBlock')
     const price        = document.getElementById('price')
@@ -123,5 +123,5 @@
 
     listing_type.addEventListener('change', syncPrice);
     syncPrice();
-</scripts>
+</script>
 {% endblock %}
