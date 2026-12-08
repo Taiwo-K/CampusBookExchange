@@ -13,6 +13,14 @@
     <header class="topbar">
       <span class="brand">CampusBookExchange</span>
       {% if current_user %}
+        <nav class="mainnav">
+          <a href="{{ url_for('search.search') }}">Search</a>
+          <a href="{{ url_for('listings.create_listing_form') }}">Sell a book</a>
+          <a href="{{ url_for('messages.inbox') }}">Messages</a>
+          <a href="{{ url_for('listings.seller_listings', seller_id=current_user.id) }}">My listings</a>
+          <a href="{{ url_for('budget.budget') }}">Budget</a>
+          
+        </nav>
         <form action="{{ url_for('auth.logout') }}" method="POST" class="logout-form">
           <span class="who">{{ current_user.first_name }}</span>
           <button type="submit" class="logout-btn">Sign out</button>
