@@ -379,6 +379,7 @@ def edit_listing_submit(listing_id):
         UPDATE listings
         SET material_id = %s,
             course_id = %s,
+            title = %s,
             isbn = %s,
             price = %s,
             condition = %s,
@@ -387,7 +388,7 @@ def edit_listing_submit(listing_id):
         WHERE id = %s
         """,
         (
-            material_id, course_id or None, title, isbn, price, 
+            material_id, course_id or None, title, isbn, asking_price, 
             condition, description, listing_type, listing_id
         ),
     )
