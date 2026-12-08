@@ -105,3 +105,23 @@
     </form>
 
 {% endblock %}
+
+{% block scripts %}
+<scripts>
+    const listing_type = document.getElementById('listing_type')
+    const priceBlock   = document.getElementById('priceBlock')
+    const price        = document.getElementById('price')
+
+    function syncPrice(){
+        const isSale = listing_type.value === 'sale';
+
+        priceBlock.style.display = isSale ? 'block' : 'none';
+        price.required = isSale;
+
+        if (!isSale) price.value = '';
+    }
+
+    listing_type.addEventListener('change', syncPrice);
+    syncPrice();
+</scripts>
+{% endblock %}
