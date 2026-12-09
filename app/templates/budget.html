@@ -26,6 +26,21 @@
 
 {% block content %}
   <h1>Budget planner</h1>
+<form method="post" action="{{ url_for('budget.add_course') }}">
+  <label for="planner-course">Course</label>
+  <select id="planner-course" name="course_id" required>
+    <option value="">Select a course</option>
+    {% for course in catalog_courses %}
+      <option value="{{ course.id }}">{{ course.course_number }} — {{ course.title }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="planner-term">Term</label>
+  <input id="planner-term" name="term" value="{{ term }}"
+         placeholder="Fall 2026" maxlength="20" required>
+
+  <button type="submit">Add course</button>
+</form>
   <p class="subtitle">
     Required materials{% if term %} for {{ term }}{% endif %}: retail price
     versus what other students are selling them for.

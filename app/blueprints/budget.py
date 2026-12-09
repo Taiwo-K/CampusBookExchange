@@ -7,7 +7,8 @@ retail, and what they would cost from active CampusBookExchange listings.
 
 from collections import defaultdict
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+
 
 from app import db
 from app.auth import current_user_id, require_verified
@@ -75,6 +76,40 @@ def budget():
         "budget.html",
         term=term,
         courses=courses,
+        catalog_courses=db.query_all(
+            "SELECT id, course_number, title FROM courses ORDER BY course_number, id"
+        ),
         unknown_courses=unknown_courses,
         **result,
     )
+
+
+@bp.post("/budget/courses")
+@require_verified
+def add_course():
+    course_id = request.form.get("course_id", type=int)
+    term = request.form.get("term", "").strip()
+
+    if course_id is None or not 0 < course_id < 2**63 or not 1 <= len(term) <= 20:
+        flash("Choose a course and enter a term of 1 to 20 characters.", "error")
+        return redirect(url_for("budget.budget"))
+
+    if db.query_one("SELECT id FROM courses WHERE id = %s", (course_id,)) is None:
+        flash("Choose a course from the catalog.", "error")
+        return redirect(url_for("budget.budget"))
+
+    saved = db.execute(
+        """
+        INSERT INTO user_courses (user_id, course_id, term)
+        VALUES (%s, %s, %s)
+        ON CONFLICT (user_id, course_id, term) DO NOTHING
+        RETURNING id
+        """,
+        (current_user_id(), course_id, term),
+    )
+    if saved is None:
+        flash("That course is already in your planner for this term.", "ok")
+    else:
+        flash("Course added to your planner.", "ok")
+
+    return redirect(url_for("budget.budget", term=term))
