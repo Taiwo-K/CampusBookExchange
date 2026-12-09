@@ -42,7 +42,7 @@ INBOX_SQL = """
            (SELECT m.body FROM messages m
              WHERE m.conversation_id = c.id
              ORDER BY m.sent_at DESC LIMIT 1) AS last_body,
-           (SELECT m.sent_at FROM messages m
+           (SELECT m.sent_at AT TIME ZONE 'America/Chicago' FROM messages m
              WHERE m.conversation_id = c.id
              ORDER BY m.sent_at DESC LIMIT 1) AS last_at,
            (SELECT COUNT(*) FROM messages m
@@ -100,7 +100,7 @@ def thread(conversation_id):
 
     messages = db.query_all(
         """
-        SELECT m.id, m.sender_id, m.body, m.sent_at
+        SELECT m.id, m.sender_id, m.body, m.sent_at AT TIME ZONE 'America/Chicago' AS sent_at
           FROM messages m
          WHERE m.conversation_id = %s
          ORDER BY m.sent_at
